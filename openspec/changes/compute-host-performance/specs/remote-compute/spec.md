@@ -27,7 +27,7 @@ Where the guest worker runs as root with `--run-as`, it SHALL perform every oper
 - **THEN** it ends with `cwd_missing` before it starts
 
 ### Requirement: Compute Session Helper
-`azula compute session start` SHALL start, for the grant of the token it is given, a background helper that keeps one client endpoint between commands, and SHALL return once the helper has reached the host and the broker has accepted the grant, printing one line with the helper's pid, socket path, grant id and idle limit. Run again for the same grant, it SHALL report the running helper and start no other. While a helper runs, every other `azula compute` client command given a token for that grant SHALL use it with no flag or environment variable, and SHALL dial the host itself, without added delay, when there is no usable helper. For each command the helper SHALL open a new broker connection and authenticate it with the token, SHALL NOT carry two requests on one broker connection, and outcomes, reconnects and exit codes SHALL be what they are without a helper. The helper SHALL listen on a Unix socket of mode 0600, named by the grant id, in a 0700 directory under the compute directory; SHALL serve only processes of its own user; and SHALL hold the token in memory only, never on disk, on its command line, in its environment or in logs. A command SHALL use a helper only if the directory and socket are its user's alone, the helper runs as its user, and the helper serves its token's grant. The helper SHALL exit after its idle limit passes with no request (default 10 minutes, `--idle`), when the broker refuses its grant or ends it as revoked or expired, and on `azula compute session stop`. `azula compute session status` SHALL report the helper for the token's grant, or with `--all` every helper of the user.
+`azula compute session start` SHALL start a background helper for the token's grant that keeps one client endpoint between commands, returning once the broker accepts the grant, and SHALL start no second helper for a grant that has one. Every other `azula compute` client command with that grant's token SHALL use a usable helper with no flag or variable, and SHALL dial the host itself, without delay, when there is none.
 
 #### Scenario: Short commands from fresh shells
 - **WHEN** a cloud session runs `azula compute session start` and then a series of `azula compute exec` commands, each from a new shell
@@ -37,13 +37,8 @@ Where the guest worker runs as root with `--run-as`, it SHALL perform every oper
 - **WHEN** `azula compute session start` runs while a helper for the same grant is running
 - **THEN** it reports the running helper and exits 0, and no second helper starts
 
-#### Scenario: Grant revoked while a helper runs
-- **WHEN** the host revokes the grant while a command streams through the helper
-- **THEN** the helper exits, and the command's reconnect and every later command fail with `unauthorized` and exit code 125, as they would without a helper
-
-#### Scenario: Helper killed
-- **WHEN** the helper was killed and left its socket behind
-- **THEN** the next command dials the host itself at once and succeeds
+### Requirement: Compute Session Helper Isolation
+The helper SHALL authenticate a new broker connection with the token for each command, so outcomes, reconnects and exit codes match those without it. It SHALL listen on a 0600 socket named by the grant id in a private directory, serve only its own user, and keep the token in memory only. A command SHALL use a helper only if the directory and socket are its user's alone and the helper serves its grant.
 
 #### Scenario: Socket that is not private
 - **WHEN** the helper's socket or its directory can be reached by other users, the socket is a symlink, or the helper behind it serves another grant
@@ -52,6 +47,17 @@ Where the guest worker runs as root with `--run-as`, it SHALL perform every oper
 #### Scenario: Two commands at once
 - **WHEN** two commands run through one helper at the same time
 - **THEN** each gets its own authenticated broker connection, and both complete with their own output
+
+### Requirement: Compute Session Helper Lifetime
+The helper SHALL exit after its idle limit with no request (default 10 minutes, `--idle`), when the broker refuses its grant or ends it as revoked or expired, and on `azula compute session stop`. `azula compute session status` SHALL report the helper for the token's grant, or with `--all` every helper of the user.
+
+#### Scenario: Grant revoked while a helper runs
+- **WHEN** the host revokes the grant while a command streams through the helper
+- **THEN** the helper exits, and the command's reconnect and every later command fail with `unauthorized` and exit code 125, as they would without a helper
+
+#### Scenario: Helper killed
+- **WHEN** the helper was killed and left its socket behind
+- **THEN** the next command dials the host itself at once and succeeds
 
 #### Scenario: Idle
 - **WHEN** no command has used the helper for its idle limit
