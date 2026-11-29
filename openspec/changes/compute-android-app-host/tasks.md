@@ -198,7 +198,12 @@ must finish before groups 2–4. Group 5 needs groups 1–4.
 
 ## 5. Verification
 
-- [ ] 5.1 Run `vm/e2e/cloud.sh` from a Claude Code cloud sandbox (`azula-cli` environment) against the feature build on the Pixel 10a, with the Terminal app not running. Record the timings here.
+- [x] 5.1 Run `vm/e2e/cloud.sh` from a Claude Code cloud sandbox (`azula-cli` environment) against the feature build on the Pixel 10a, with the Terminal app not running. Record the timings here.
+  - **2026-11-29: ALL PASS, in 3 min 38.5 s**, relay-only, from a Claude Code cloud session on Azula-App/azula-cli (environment `azula-cli`; an x86_64 sandbox with 4 CPUs) to the Pixel 10a. The phone ran `app.azula.dev` with the host library and seed built from azula-cli bf7b7be, the code of 0.4.3 (its broker reports 0.4.2, built just before the version bump). The Terminal app wasn't running.
+    - Every step passed: doctor, `vm start` and `doctor --vm`; identity; exit code and separate streams; reattach after a forced drop (1,988,895 bytes identical); the 9 MB push and pull through two forced drops, one SHA-256 on all three copies; a source tree pushed, built in the VM and pulled back (an aarch64 ELF); detach, list, attach and logs; a killed client whose job finished anyway; timeout 124 in 5 s.
+    - The relay throttled the push once and both transfers lost their connection once, resuming at 2.9 MiB. The whole run took 218.5 s, against 532 s on 2026-11-24 before the relay fix.
+    - Doctor from the sandbox: bind 1.1 to 1.9 s, dial 209 to 255 ms, auth 195 to 235 ms, guest 469 ms. The VM had 8 CPUs and 3414 MiB, 3181 MiB available.
+    - The session pushed its report into the VM as `cloud-5.1.txt` (no token in it). The token had been in the session's prompt, so the grant was revoked afterwards (18:52:30 UTC, recorded in the host's grant store).
 - [x] 5.2 Soak overnight, unplugged with the screen off: a job heartbeats every minute. Record gaps, battery drain and thermal status.
   - Prepared 2026-11-23: `vm/e2e/phone-soak.py` (azula-cli 37a9d4d). It starts the heartbeat job, samples battery, temperature, thermal status, Doze state and the VM process over wireless adb, probes `compute doctor` over the relay, and reports gaps (a paused VM apart from a slow one). Dry-run on the Pixel 10a: 12 of 12 heartbeats, 4 of 4 samples, 4 of 4 probes.
   - **Result, 2026-11-24 (Pixel 10a, Android 17, wireless adb, unplugged in all 61 samples):**
