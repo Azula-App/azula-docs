@@ -62,3 +62,28 @@ The helper SHALL exit after its idle limit with no request (default 10 minutes, 
 #### Scenario: Idle
 - **WHEN** no command has used the helper for its idle limit
 - **THEN** it exits and removes its socket, while a request still in flight keeps it running
+
+### Requirement: Android Host VM Sizing
+The Android host SHALL default the guest's memory to the smaller of half the phone's RAM and RAM minus 4.5 GiB, floored to 512 MB, and SHALL cap any override at RAM minus 4 GiB, including one stored by an older version. The guest SHALL keep half the phone's cores online, rounded up.
+
+#### Scenario: Build on an 8 GB phone
+- **WHEN** a client runs a clean `cargo build` at the default `-j` on a Pixel 10a host whose guest memory is already resident
+- **THEN** the host keeps answering within a second, and lmkd kills no app
+
+#### Scenario: Override from an older version
+- **WHEN** a stored override asks for more memory than RAM minus 4 GiB
+- **THEN** the guest gets RAM minus 4 GiB, floored to 512 MB
+
+### Requirement: Android Host Stop Under Memory Pressure
+Stopping hosting SHALL stop the VM without waiting behind other host work, and the VM stopping that way SHALL NOT be restarted as a crash.
+
+#### Scenario: Stop while the phone is short of memory
+- **WHEN** the user taps Stop while the host process is slowed by memory pressure or busy starting the VM
+- **THEN** the VM is stopped directly, its memory goes back to the phone, and hosting ends stopped, not restarting
+
+### Requirement: Android Guest Repairs Its Filesystem At Boot
+Because the phone may stop the VM at any moment, the Android host's guest SHALL repair the errors its boot filesystem check finds, instead of booting with a read-only root.
+
+#### Scenario: Errors after a forced stop
+- **WHEN** a forced stop leaves the guest's root filesystem with errors that a preen pass won't fix
+- **THEN** the next boot repairs them and the worker starts

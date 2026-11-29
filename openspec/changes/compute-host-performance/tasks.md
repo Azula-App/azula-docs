@@ -38,6 +38,14 @@ and charging state recorded.
   - 2026-11-24 (azula-cli 225d012): push data frames go out as header then the caller's payload, two copies fewer per chunk (14-19 us to 0.35 us per 512 KiB on a Mac); a push hashes and dials at once, giving the session back if the hash outlasts half the broker's 10 s request timeout. The guest's get still builds one buffer per frame (one 1 MiB copy, about 2% of a socket hop): not worth a change. The `push -r` entry count while archiving was written and then dropped: 100 lines of tar parsing to save one cached read.
 - [ ] 3.7 Build parallelism (`-j`) and the memory ceiling: AVF uses MATCH_HOST, and the UI allows 1.5x the half-RAM default. Sweep `-j` on the phone with RAM fixed.
   - 2026-11-24: the host enforces that ceiling for a stored override too (azula-app 106139e). The ceiling on the 10a is 5376 MB, the setting at which lmkd killed the Terminal VM; whether to lower it is a decision for Sal after the sweep.
+  - 2026-11-29 sweep, Pixel 10a, clean release build of `vm/guest` (raw files in `.worktrees/perf37/`, not committed):
+    - Fresh VM at the default 3584 MB: `-j1/2/4/8` took 44.5 / 26.4 / 21.1 / 20.5 s, host reachable in 0.6 s or less, no lmkd kills.
+    - vCPUs, by guest CPU hotplug (AVF offers one or all): 8 at `-j8` 20.5 s, 6 at `-j6` 20.4 s, 4 at `-j4` 20.3 s.
+    - Guest memory made resident first, as in a VM that has run a while: 2560 MB built in 21.5 s (`-j8`) with the phone at 1.39 GB available or more; 3072 MB in 22.9 s at 0.88 GB or more; both reachable in 0.4-0.6 s with no kills. At 3584 MB filling the guest alone took the phone to about 0.7 GB available; the host was unreachable for 5+ minutes in both runs, with 12 lmkd kills ("device is not responding") in one.
+    - Mechanism: not `-j` and not vCPUs. With no balloon the guest's RAM stays resident as phone shared memory (3.4-3.6 GB), and at about 0.75 GB available `:vmhost` thrashes on its own evicted pages (about 1,900 major faults per 5 s, all system time), so the broker can't answer and Stop, queued on `:vmhost`'s executor, isn't processed.
+  - Sal chose (2026-11-29): memory default `min(RAM/2, RAM - 4.5 GiB)` floored to 512 MB (2560 on the 10a), ceiling `RAM - 4 GiB` (3072); half the cores online; a Stop that stops the VM directly; a repairing fsck at guest boot; and a balloon only if it tests well (3.8).
+
+- [ ] 3.8 Memory balloon: with `useAutoMemoryBalloon(true)` (crosvm `--balloon-page-reporting`) and `:vmhost` setting the balloon itself (AVF's own policy reacts only to `onTrimMemory`, which a UI-less service likely never gets), does the phone get guest memory back after a build, and what does a build cost? Ship it in 0.0.11 only if it does (Sal, 2026-11-29); otherwise drop it.
 
 ## 4. Hardening, not performance
 
