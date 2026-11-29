@@ -9,6 +9,7 @@ the same source the MCP `render_ui` tool uses; stdin and file input for the UI
 verbs; and top-level options that either take effect or are rejected.
 
 ## Requirements
+
 ### Requirement: Noun-Verb Command Taxonomy
 The azula CLI SHALL expose its functionality as noun-verb subcommands: `azula message send|recv`, `azula ui render|update|delete|catalog`, `azula file send`, `azula watch`, `azula run`, `azula terminal [new|list|attach|kill]`, `azula mcp`, `azula relay`, `azula status`, and the existing `pair`/`devices`/`invite`/`invites`/`qr`/`link`. The legacy `serve-mcp`, `mcp` (old flag semantics), `serve`, and `mailbox` entry points SHALL remain as deprecated aliases for one release cycle and then be removed.
 
@@ -78,3 +79,13 @@ invocation does not change meaning when a global is introduced.
   global with a different meaning
 - **THEN** `--name` names the device being paired, as it does today
 
+### Requirement: Message Send Reports Its Delivery Status
+`azula message send --json` SHALL report a `status` of `sent` for a message delivered to a live peer, `queued` for one held for later delivery, and `refused` for one the peer turned away by closing the session. A caller SHALL be able to tell the three apart without parsing human-readable text. The human-readable line SHALL name the outcome instead of a bare `ok`.
+
+#### Scenario: Script distinguishes delivery outcomes
+- **WHEN** a script runs `azula message send --json` against a device that closed the session without accepting it
+- **THEN** the emitted object's `status` is `refused`, distinct from both `sent` and `queued`
+
+#### Scenario: Delivered message
+- **WHEN** `azula message send` reaches a device that accepts the session
+- **THEN** it prints `sent to '<device>'`, and `--json` reports `"status": "sent"`
