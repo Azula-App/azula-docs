@@ -42,6 +42,38 @@ Measured from the sandbox on 0.4.0/0.4.1: bind+relay 1.0–1.5 s, dial 150–250
 ms, auth ~200 ms; `vm/e2e/cloud.sh` ALL PASS in 1m28s. n0's public relays
 rate-limit bulk transfers (a WARN during a 9 MB push); fine at that size.
 
+## Android app host
+
+Since azula-app 0.0.10 (2026-11-29) an Android phone can be the host, with no
+Mac and no Terminal app: Settings → "host compute on this phone". The azula
+app runs one Linux VM itself (Android Virtualization Framework, stock Debian
+13 cloud image), and the same broker, built as `libazula_host.so` from
+azula-cli's `android-host-jni`, serves `azula/compute/1` in attach mode. The
+client protocol, tokens, jobs and transfers are the same as against a Mac.
+
+- **Pieces:** a `:vmhost` foreground service (specialUse) owns the VM, a
+  vsock bridge to the guest worker, and an HTTP CONNECT proxy that is the
+  guest's only internet (the guest has no NIC). Guest time comes through the
+  proxy. The seed ISO and the library ship from each azula-cli release
+  (`vmhost.version` pins it; 0.4.3 first).
+- **Permissions:** `MANAGE_VIRTUAL_MACHINE` and `USE_CUSTOM_VIRTUAL_MACHINE`
+  come from a one-time, on-phone Wireless debugging pairing (an embedded adb
+  client; no computer). They survive reboots, app updates and turning
+  Developer options off. The AVF API is reached through LSPosed's
+  HiddenApiBypass; Test Lab reports that as blocklisted non-SDK use from the
+  app's own code, with no crash.
+- **Measured on the Pixel 10a:** about 1 min 45 s from the first tap to Ready
+  with the tools installed (Wireless debugging already on); an idle,
+  screen-off night costs about 2% battery an hour with no missed heartbeat;
+  `cloud.sh` passes from a Claude Code cloud sandbox in 3 m 38 s over n0's
+  relay. Pixel 8, 9 (Android 16) and 11 (Android 17) pass the same steps on
+  Test Lab; Pixel 6 and 7 are unverified.
+- **Design, findings and numbers:** the archived change
+  [`2026-11-29-compute-android-app-host`](../../changes/archive/2026-11-29-compute-android-app-host/)
+  (`design.md`, `tasks.md`, and
+  [`design-pages/android-app-host-findings.md`](../../changes/archive/2026-11-29-compute-android-app-host/design-pages/android-app-host-findings.md)).
+  The Terminal-app path is still the open change `compute-local-backend`.
+
 ## Known limits and next steps
 
 - A broker restart stops its VMs (jobs become `interrupted`); making helpers

@@ -8,7 +8,7 @@ Sal wants an Android phone to be an `azula compute` host on these terms
 3. Ideally no adb or wireless-debugging step at all.
 
 The earlier research rejected an app-hosted VM (option (a) in
-[`../compute-local-backend/design-pages/android-pkvm-findings.md`](../compute-local-backend/design-pages/android-pkvm-findings.md))
+[`../compute-local-backend/design-pages/android-pkvm-findings.md`](../../compute-local-backend/design-pages/android-pkvm-findings.md))
 for distribution reasons. A prototype now shows that each blocker can be
 worked around. Sideloaded app `app.azula.avfhost` on a stock Pixel 10a
 (Android 17) does all of the following without the Terminal app:

@@ -4,7 +4,7 @@ Research and prototype from 2026-11-22, on Sal's Pixel 10a: stock, locked,
 Android 17 `CP3A.261005.005`, Tensor G4, 7.4 GiB of RAM.
 
 This revisits option (a) of
-[`compute-local-backend/design-pages/android-pkvm-findings.md`](../../compute-local-backend/design-pages/android-pkvm-findings.md),
+[`compute-local-backend/design-pages/android-pkvm-findings.md`](../../../compute-local-backend/design-pages/android-pkvm-findings.md),
 which had rejected it. The prototype is `app.azula.avfhost`, a separate
 application id kept clear of `app.azula`'s migration fixture. Its code is
 on azula-cli branch `compute-avf-host` (`vm/android-host`, `vm/avf-seed`,
