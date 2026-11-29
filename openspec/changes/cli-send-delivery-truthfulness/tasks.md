@@ -8,6 +8,20 @@ shared checkout.
 unresolved: the test in 1.1 measures what is actually observable, and that
 result picks the mechanism. Do not implement the send path before it.
 
+## Evidence, 2026-11-29 (found while recording a Play demo on the Pixel 10a)
+
+With azula-cli bf7b7be and the app at azula-app 916ef3a (`app.azula.dev`),
+from a throwaway CLI identity paired with the app:
+- A one-shot `azula message send` or `azula file send` prints `ok`, but the
+  CLI drops its endpoint about 1 ms after connecting (iroh logs "Endpoint
+  dropped without calling Endpoint::close"), and nothing reaches the app. The
+  phone logs `acceptNext failed: timed out`.
+- Whenever the CLI dialed the phone, the phone closed the connection within
+  about 60 ms. It worked when the phone dialed the CLI's `start_pairing` link
+  (`azula mcp`), which is how the demo was made.
+So a one-shot verb can lose a message even with no pending invitation, from
+the process exiting before the stream is delivered.
+
 ## 1. Establish what is observable, then pick the mechanism
 
 - [ ] 1.1 Write the failing integration test: a peer that accepts a dial then
