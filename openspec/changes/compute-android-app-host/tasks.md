@@ -177,7 +177,7 @@ must finish before groups 2–4. Group 5 needs groups 1–4.
 
 ## 4. Play
 
-- [ ] 4.1 Target API 36 or later, and the Play Console foreground-service declaration with the D8 justification and a demo video. Verify through an internal-testing track upload.
+- [x] 4.1 Target API 36 or later, and the Play Console foreground-service declaration with the D8 justification and a demo video. Verify through an internal-testing track upload.
   - Prep done 2026-11-23, nothing uploaded:
     - targetSdk is 36, confirmed in `android-app/module.yaml`. The manifest's `specialUse` services have subtype strings.
     - The declaration text for both services is in [`design-pages/play-declaration.md`](design-pages/play-declaration.md).
@@ -194,6 +194,8 @@ must finish before groups 2–4. Group 5 needs groups 1–4.
     - **The final demo video is recorded** (2026-11-24, 103 s, un-hide release build, `app.azula.dev`): the declaration's shot list, with network names, addresses, paired devices, azula code and token blacked out and every frame checked by OCR. Uploading it and the link are Sal's.
     - **Un-hide release build on the phone** (2026-11-24, branch not landed): the entry shows on a fresh install with no gesture, on the Home card and in Settings.
     - **Found while recording:** after Stop, the notification and the host screen say "hosting · running" until the teardown ends (9.0 s in one run, at least 14 s in another). Cosmetic, not fixed here.
+    - **Shipped and filed, 2026-11-29.** v0.0.10 went to Play internal testing and TestFlight (release 46230609330, publish dry run 46230646172, publish 46232480703, all green), with the host entry shown and target SDK 36. The foreground-service declaration is saved in Play Console: data sync as "Network processing: Other" (IrohService, the background message connection: Play listed it as undeclared too), and special use as "Other" with the description Sal approved. Each has a demo video, as an unlisted Drive link, with network names and codes blurred (Sal's choice). The data-sync video was recorded for this on `app.azula.dev`.
+    - **Not yet reviewed by Google:** Publishing overview can send nothing until the app's first review is set up (store listing, content rating, target audience, privacy policy, data safety and more are still pending). The declaration goes with that first submission. Sal chose to close 4.1 with the review pending.
 - [ ] 4.2 Review the pre-launch report's non-SDK warnings, and record them.
 
 ## 5. Verification
