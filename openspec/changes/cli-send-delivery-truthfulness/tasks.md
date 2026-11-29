@@ -98,10 +98,37 @@ the process exiting before the stream is delivered.
       `cargo clippy --workspace --all-targets` clean, per
       `openspec/specs/testing/`.
       (564 passed / 4 ignored across the workspace; clippy `-D warnings` clean.)
-- [ ] 4.3 On hardware: pair a phone, leave the request unapproved, and send a
+- [x] 4.3 On hardware: pair a phone, leave the request unapproved, and send a
       message from the CLI. Confirm the CLI does not report success and that
       the message arrives once the request is approved. This is the bug as
       originally observed.
+      - 2026-11-29, Pixel 10a with `app.azula.dev` (azula-app main + a test
+        build) and a CLI built from azula-cli 48a9ea6, using throwaway CLI
+        identities (isolated HOME and `AZULA_*_DIR`, no machine key, so each
+        session pairs on its own). The phone's 1 h invite was saved with
+        `azula pair`.
+      - Unapproved: the one-shot `azula message send` from session `cli`
+        printed `not delivered: 'pixel10a' closed the connection without
+        accepting this session; queued for delivery once it does (pair or
+        approve this session on the device)` in 1.8 s. `--json` printed
+        `{"device":"pixel10a","status":"refused"}`; exit 0 both times. The
+        two messages were in the local mailbox, and the app showed nothing.
+      - Approved: `azula mcp --session cli` → `start_pairing`, opened in the
+        app. The conversation opened (direct, 11 ms) with both queued
+        messages already in it, and the mailbox file was gone.
+      - Approved session, one-shot each:
+        - `message send` printed `sent to 'pixel10a'` and exited after 1.3 s;
+          `--json` printed `"status":"sent"`.
+        - `file send --caption …` printed `sent 'a43.txt' (text/plain,
+          45 bytes) to 'pixel10a'` (exit 0, 1.25 s); `--json` printed
+          `"status":"sent"`.
+        - All four arrived in the app: two messages, and two `a43.txt · 45 B`
+          attachments, the first with its caption.
+      - A second identity, paired but never approved: `file send` printed
+        `error: 'b.txt' was not delivered: 'pixel10a' closed the connection
+        without accepting this session (pair or approve it on the device,
+        then send again)` and exited 1. With `--json` it printed nothing on
+        stdout (the same error on stderr, exit 1).
 - [x] 4.4 Run the `doc-examples` skill — the `message send` result line is a
       published surface and its output text changes.
       (Release build: static checker clean, 26 blocks / 10 examples; run.sh
