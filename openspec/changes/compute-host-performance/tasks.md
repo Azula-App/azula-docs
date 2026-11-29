@@ -12,8 +12,24 @@ and charging state recorded.
 
 ## 2. Measure the landed items on the Pixel
 
-- [ ] 2.1 Guest CPU-seconds per GiB for 1, 64 and 256 MiB pushes and pulls, and an interrupted transfer near 80%, before and after 1.1.
+- [x] 2.1 Guest CPU-seconds per GiB for 1, 64 and 256 MiB pushes and pulls, and an interrupted transfer near 80%, before and after 1.1.
   - 2026-11-24, Pixel 10a (raw files in `.worktrees/measure-audit/`, not committed): in the VM, `sha2` hashes 1741 to 1748 MiB/s against 200 for the scalar code (3 runs; the VM's CPU has the ARMv8 SHA2 instructions). Direct pushes of 64 MiB ran about 12 MiB/s with about 1.2 s of guest CPU. The before/after transfer comparison is still to do.
+  - 2026-11-29, Pixel 10a on 0.0.11 (2560 MB, 4 vCPUs). Raw log in `.worktrees/perf37/out-21/`, not committed.
+    - Method:
+      - One VM with the same files and grant throughout; only `azula-guest` was swapped (systemd restart of the worker). Old is built from 426c4f4^ (37a9d4d); new from ff75cc6, byte-identical to the seed's own.
+      - Direct path, Mac client 0.4.2; 3 runs each. Guest CPU is the worker's utime+stime around each command.
+    - Guest CPU-seconds per GiB, mean of 3, old → new:
+      - 64 MiB push 31.3 → 18.5; 64 MiB pull 38.9 → 16.2.
+      - 256 MiB push 22.2 → 15.1; 256 MiB pull 36.6 → 16.2.
+      - 1 MiB: about 0.1 s per transfer either way (fixed cost; pull 0.08 → 0.04 s).
+    - 256 MiB cut at 80% (`AZULA_COMPUTE_FAULT=drop-after`), then resumed:
+      - Every run resumed and finished, rc 0.
+      - Guest CPU per transfer: push 9.0 → 4.1 s, pull 10.1 → 4.2 s.
+      - One new-binary pull logged a relay rate-limit warning.
+    - Throughput is unchanged:
+      - 256 MiB push 22.5 → 24.5 MiB/s; pulls about 9.5 MiB/s both ways.
+      - Pulls are bound elsewhere: the Mac client spent 13-17 s of CPU per 256 MiB pull.
+    - So `sha2` halves guest CPU on large pulls and cuts it by a third on large pushes, which leaves more of the phone's CPU free during transfers.
 - [x] 2.2 p50/p95 of 50+ warm `azula compute exec -q -- /bin/true`, `doctor` and 1 KiB push and pull, and Bridge accept counts per request, before and after 1.2.
   - 2026-11-24, Pixel 10a, 60 runs: relay-only p50 1.94 s, p95 2.09 s; default path 1.81 s and 1.96 s; 2.0 Bridge connections per request (3 before 1.2, by construction). Almost all of a warm request is the CLI's own bind and relay registration, which 3.3 addresses.
 
