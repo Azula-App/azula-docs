@@ -236,4 +236,13 @@ async fn main() -> anyhow::Result<()> {
      iroh-kmp AAR are built from the repo, so they carry the patch.
    - Pair it with `network_change()` on Android, and optionally
      `PortmapperConfig::Disabled` on the Android broker.
-2. **Wait for upstream**, and add the phone numbers to #4715.
+2. **Wait for upstream.**
+
+## Decision
+
+On 2026-11-29 Sal chose option 2:
+
+- no patched iroh and no releases;
+- no comment on #4715, so this write-up and the repro stay here;
+- revisit when the wake-lock result is in, or when an iroh release fixes
+  #4715.

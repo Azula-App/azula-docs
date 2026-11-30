@@ -41,7 +41,14 @@ Details, measurements and a minimal repro are in `design.md`.
 
 ## What Changes
 
-Nothing yet. This change records the finding and the open decision.
+Nothing ships for now. On 2026-11-29 Sal chose to wait:
+
+- no patched iroh and no releases;
+- no comment upstream, so the write-up and the repro stay in this change;
+- revisit when the wake-lock result is in, since letting the phone sleep may
+  cut most of this, or when an iroh release fixes #4715.
+
+The option set aside for now:
 
 - **Carry a fix until iroh ships one.** Patch iroh 1.5.0 in iroh-kmp and
   azula-cli (`[patch.crates-io]`), release both, and bump the app.
@@ -53,7 +60,6 @@ Nothing yet. This change records the finding and the open decision.
     Netwatch has no route monitor on Android, and nothing calls it today.
   - Optionally, turn off the portmapper on the Android broker. The app's
     endpoint on the same IP already holds the router's mapping.
-- **Or wait for upstream**, and post the phone numbers on #4715.
 
 ## Impact
 

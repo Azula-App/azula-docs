@@ -19,10 +19,14 @@
 
 ## 2. Decide (Sal)
 
-- [ ] 2.1 Carry the patch until iroh ships a fix, or wait for upstream.
-- [ ] 2.2 Post the phone numbers and repro on n0-computer/iroh#4715.
+- [x] 2.1 Carry the patch until iroh ships a fix, or wait for upstream.
+  - Decided 2026-11-29: wait. No patched iroh and no releases.
+  - Revisit when the wake-lock result is in (letting the phone sleep may cut
+    most of this) or when an iroh release fixes #4715.
+- [x] 2.2 Upstream: no comment on n0-computer/iroh#4715 (Sal, 2026-11-29).
+  The write-up and the repro stay here.
 
-## 3. If carrying the patch
+## 3. If carrying the patch later
 
 - [ ] 3.1 iroh-kmp: add `[patch.crates-io] iroh` with the four-line patch,
   and release.
