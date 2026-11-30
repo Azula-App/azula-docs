@@ -183,17 +183,42 @@ UPnP mapping already held by another endpoint:
 
 ### Pixel 10a
 
-Conditions: hosting on, screen off, no clients or grants, phone on charge.
-Traffic is app.azula.dev's uid from `dumpsys netstats` (forced poll), over
-10-min windows. All three APKs are the 0.0.11 dev build. Only the arm64 native
-libraries are swapped, built from iroh-kmp 0.2.3 and azula-cli 0.4.4 with the
-full patch, and the APKs are re-signed with the debug key.
+Measured 2026-11-30, 00:26–01:06 PST. Conditions:
 
-| Build | Packets/s | Bytes/s |
-| --- | --- | --- |
-| Stock 0.0.11 | TBD | TBD |
-| Broker patched | TBD | TBD |
-| Both patched | TBD | TBD |
+- hosting on and running, with `azula:vmhost` held as in 0.0.11;
+- screen off (dozing), on battery, no clients or grants;
+- app.azula.dev's uid (10336), from `dumpsys netstats` with a forced poll;
+- per build, 2 min to settle after hosting reached "running", then two 5-min
+  windows.
+
+All three APKs are the 0.0.11 dev build, installed with `adb install -r`.
+Only the arm64 native libraries are swapped, built from iroh-kmp 0.2.3 and
+azula-cli 0.4.4 with the full patch, and the APKs are re-signed with the debug
+key.
+
+| Build | Packets/s (two windows) | Bytes/s | MB/day | Avg bytes/packet |
+| --- | --- | --- | --- | --- |
+| Stock 0.0.11 | 8.96 (9.41, 8.51) | 5711 | 493 | 637 |
+| Broker patched | 5.59 (5.66, 5.52) | 3189 | 276 | 570 |
+| Both patched | 2.25 (2.42, 2.08) | 803 | 69 | 357 |
+
+- Patching both endpoints cuts packets by 75% and bytes by 86%.
+- Each endpoint's share is about the same, roughly 3.4 packets/s and
+  2.4–2.5 KB/s. That matches the 2.6 KB/s of one stock endpoint on the Mac.
+- The remaining 2.25 packets/s are relay pings, QAD keep-alives, the 5-min
+  full reports and the refused UPnP retries.
+- 3.5's 16.9 packets/s came from `batterystats`, a different counter. Netstats
+  counts 8.96 for the same build, so compare builds within this table only.
+
+The wake-lock session measured its change (`host-wakelock`: `azula:vmhost`
+held only while the guest has work) with `batterystats` over 2 h idle, adb
+off. It got 3.0 packets/s for the uid, against 17 with the lock always held.
+Its notes are in the shared notes folder, and its raw files are in
+`.worktrees/wakelock-measure/out/`. The two changes are independent:
+
+- **The wake-lock change** lets the phone sleep, so the timers barely fire.
+- **The iroh patch** cuts what each timer run sends while the phone is awake
+  anyway.
 
 ## Minimal repro
 

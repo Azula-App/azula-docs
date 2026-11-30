@@ -14,8 +14,12 @@
     stayed flat over 150 s, against +393 KB unpatched.
   - With the full four-line patch, 5 incremental reports in a row were
     answered from the kept connections.
-- [ ] 1.4 Pixel 10a, hosting on, screen off, no clients: compare stock 0.0.11
-  against the broker patched and against both endpoints patched.
+- [x] 1.4 Pixel 10a, hosting on, screen off, no clients: compare stock 0.0.11
+  against the broker patched and against both endpoints patched
+  (2026-11-30, `design.md`).
+  - Stock: 8.96 packets/s, 5.7 KB/s.
+  - Broker patched: 5.59 packets/s, 3.2 KB/s.
+  - Both patched: 2.25 packets/s, 0.8 KB/s.
 
 ## 2. Decide (Sal)
 

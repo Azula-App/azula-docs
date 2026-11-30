@@ -37,6 +37,11 @@ before it were closed unmerged. The maintainers agree the caching is broken.
 They want a net_report redesign and new noq APIs rather than the one-line
 fix, so no release with a fix is near. Others carry the fix in forks.
 
+On the Pixel, with hosting on, patching iroh in both endpoints cut the uid's
+traffic from 8.96 to 2.25 packets/s, and from 5.7 to 0.8 KB/s (netstats).
+Separately, the wake-lock session's build, which lets the phone sleep while
+hosting, measured 3.0 packets/s against 17 (batterystats).
+
 Details, measurements and a minimal repro are in `design.md`.
 
 ## What Changes
