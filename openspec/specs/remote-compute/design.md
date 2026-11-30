@@ -64,7 +64,11 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   app's own code, with no crash.
 - **Measured on the Pixel 10a:** about 1 min 45 s from the first tap to Ready
   with the tools installed (Wireless debugging already on); an idle,
-  screen-off night costs about 2% battery an hour with no missed heartbeat;
+  screen-off night cost about 2% battery an hour with no missed heartbeat
+  while hosting held the phone awake. Since azula-app `17def85` an idle host
+  lets the phone sleep: 25 mA (0.5% an hour) over 2 h, and a relay-only exec
+  after 2 h asleep answered in about 1 s (see the archived change
+  [`2026-11-30-compute-host-idle-sleep`](../../changes/archive/2026-11-30-compute-host-idle-sleep/)).
   `cloud.sh` passes from a Claude Code cloud sandbox in 3 m 38 s over n0's
   relay. Pixel 8, 9 (Android 16) and 11 (Android 17) pass the same steps on
   Test Lab; Pixel 6 and 7 are unverified.
