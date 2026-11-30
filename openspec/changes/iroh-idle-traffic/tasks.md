@@ -1,0 +1,39 @@
+## 1. Find the source
+
+- [x] 1.1 Attribute the 3.5 idle traffic (2026-11-29).
+  - Ruled out:
+    - the guest (one timesync HEAD every 5 min);
+    - network-change events and rebinds (none happen on Android);
+    - relay keep-alives (one ping per relay connection every 15 s).
+  - Found: iroh 1.5.0 re-probes QAD on every 20–26 s net report, in both
+    endpoints. A refused UPnP mapping is retried on every report.
+- [x] 1.2 Minimal repro against plain iroh 1.5.0 (`design.md`), checked on a
+  Mac: 6 reports in 2 min, 18 fresh QAD probes.
+- [x] 1.3 Patched iroh on the Mac.
+  - With the seeded observer, probes run only on full reports. Byte counters
+    stayed flat over 150 s, against +393 KB unpatched.
+  - With the full four-line patch, 5 incremental reports in a row were
+    answered from the kept connections.
+- [ ] 1.4 Pixel 10a, hosting on, screen off, no clients: compare stock 0.0.11
+  against the broker patched and against both endpoints patched.
+
+## 2. Decide (Sal)
+
+- [ ] 2.1 Carry the patch until iroh ships a fix, or wait for upstream.
+- [ ] 2.2 Post the phone numbers and repro on n0-computer/iroh#4715.
+
+## 3. If carrying the patch
+
+- [ ] 3.1 iroh-kmp: add `[patch.crates-io] iroh` with the four-line patch,
+  and release.
+- [ ] 3.2 azula-cli: the same, and release. The Android host library ships
+  with it.
+- [ ] 3.3 Android: call `Endpoint::network_change()` on default-network
+  changes.
+  - In the app, iroh-kmp already exposes it.
+  - In the broker, it needs a JNI entry point.
+- [ ] 3.4 Android broker: decide on `PortmapperConfig::Disabled`. The app's
+  endpoint on the same IP usually holds the router's only mapping.
+- [ ] 3.5 azula-app: bump iroh-kmp and `vmhost.version`, add a CHANGELOG
+  entry, and re-measure on the Pixel.
+- [ ] 3.6 Drop the patch once an iroh release fixes #4715.
