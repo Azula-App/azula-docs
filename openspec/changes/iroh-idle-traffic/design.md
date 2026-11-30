@@ -210,9 +210,9 @@ key.
 - 3.5's 16.9 packets/s came from `batterystats`, a different counter. Netstats
   counts 8.96 for the same build, so compare builds within this table only.
 
-The wake-lock session measured its change (`host-wakelock`: `azula:vmhost`
-held only while the guest has work) with `batterystats` over 2 h idle, adb
-off. It got 3.0 packets/s for the uid, against 17 with the lock always held.
+The wake-lock session measured its change (`azula:vmhost` held only while the
+guest has work, now on azula-app `main` as 17def85) with `batterystats` over
+2 h idle, adb off. It got 3.0 packets/s for the uid, against 17 with the lock always held.
 Its notes are in the shared notes folder, and its raw files are in
 `.worktrees/wakelock-measure/out/`. The two changes are independent:
 
@@ -271,3 +271,8 @@ On 2026-11-29 Sal chose option 2:
 - no comment on #4715, so this write-up and the repro stay here;
 - revisit when the wake-lock result is in, or when an iroh release fixes
   #4715.
+
+The wake-lock result is in. 17def85 landed on azula-app `main` on 2026-11-30.
+An idle host now lets the phone sleep, and measured 3.0 packets/s and 25 mA,
+against 17 packets/s and 53.7 mA before. The iroh traffic still runs at the
+stock rate whenever the phone is awake for another reason.
