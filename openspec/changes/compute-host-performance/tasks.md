@@ -48,8 +48,24 @@ and charging state recorded.
   - Built (2026-11-29): one endpoint per helper, on a 0600 socket in a 0700 directory; same-uid callers only; a proof of the token instead of the secret on the socket; and a fresh authenticated broker connection for every request. It exits when idle (10 min), when the grant is revoked or expires, or on `session stop`. 528 library tests pass, 8 of them new. Measured with real binaries through n0's relay from a Mac (20 runs, medians): 363 ms per `exec -- echo hi` without a helper, 196 ms with one; with direct paths allowed, 321 against 51 ms.
 - [x] 3.4 `src/compute/transfer.rs` pull ignores the final flush result and renames without `sync_all` or a parent sync. Durability fix, measured separately.
   - 2026-11-24 (azula-cli 225d012): flush checked, file synced, renamed, directory synced; `pull -` reports a failed last write. About 10 ms for a small file and 27 ms for 64 MiB on a Mac.
-- [ ] 3.5 Grant watcher polls every 2 s and guest timesync goes to the internet every 5 min: measure idle battery cost first, then decide.
+- [x] 3.5 Grant watcher polls every 2 s and guest timesync goes to the internet every 5 min: measure idle battery cost first, then decide.
   - 2026-11-24: a quiet attached follower no longer wakes every second (azula-cli 34b5dda).
+  - 2026-11-29, Pixel 10a on 0.0.11 (2560 MB, 4 vCPUs). Unplugged, screen off, no clients or grants. Raw files in `.worktrees/perf37/out-35/`, not committed.
+    - Method: diffs of the charge counter and `batterystats --charged`.
+    - Hosting idle, 2 h: 107.5 mAh, or 53.7 mA (1.07%/h of the 5010 mAh battery). The phone never suspended.
+    - Hosting off with adb disconnected, 92 min: 50 mAh, or 32.8 mA (0.65%/h). The phone was awake 4.5% of the time.
+    - So an idle host costs about 21 mA over the phone's own floor: about 0.4%/h, or 10% a day.
+    - Battery figures need adb disconnected. A first hosting-off run with wireless adb connected drew 70 mA, more than hosting did. adb's ~3 packets/s plus the app's own traffic woke the phone 5,912 times in 2 h.
+  - Neither item costs anything worth changing. Decision: no change to either.
+    - The grant watcher runs in `:vmhost`. That process used 60 s of CPU in 2 h for everything it does (0.8% of one core). The phone is held awake anyway, so the 2 s timer adds no wakeups.
+    - With no grants, the watcher re-reads the store on every tick (`broker.rs` ~156). That is harmless at this size.
+    - Timesync made 24 HEADs in 2 h. Nothing else went through the proxy.
+  - The real cost is the `azula:vmhost` partial wake lock, held for 119.4 of the 120 min. batterystats charges 45 of the 107.5 mAh to it.
+  - The wake lock also keeps both of the app's iroh endpoints (main and broker) running at full rate:
+    - With no clients, the app's uid moved 17 packets/s: 76 MB in 2 h, about 0.9 GB a day. With hosting off it moved 1 packet/s.
+    - From iroh 1.5.0's timers, a healthy idle endpoint needs about 1 packet/s.
+    - The packets average ~600 bytes, which points to repeated handshakes (net_report/QAD probes, portmapper) rather than keep-alives.
+  - Two follow-ups sit outside this change: whether hosting needs the wake lock, and where the iroh traffic comes from.
 - [x] 3.6 Single-file push framing copies and the push prehash before dialing (`transfer.rs` ~340, ~485; `frame.rs`).
   - 2026-11-24 (azula-cli 225d012): push data frames go out as header then the caller's payload, two copies fewer per chunk (14-19 us to 0.35 us per 512 KiB on a Mac); a push hashes and dials at once, giving the session back if the hash outlasts half the broker's 10 s request timeout. The guest's get still builds one buffer per frame (one 1 MiB copy, about 2% of a socket hop): not worth a change. The `push -r` entry count while archiving was written and then dropped: 100 lines of tar parsing to save one cached read.
 - [x] 3.7 Build parallelism (`-j`) and the memory ceiling: AVF uses MATCH_HOST, and the UI allows 1.5x the half-RAM default. Sweep `-j` on the phone with RAM fixed.
