@@ -25,23 +25,25 @@
 
 - [x] 2.1 Carry the patch until iroh ships a fix, or wait for upstream.
   - Decided 2026-11-29: wait. No patched iroh and no releases.
-  - Revisit when the wake-lock result is in (letting the phone sleep may cut
-    most of this) or when an iroh release fixes #4715.
+  - Revisited 2026-11-30, once the wake-lock result was in (azula-app
+    17def85): carry the patch.
 - [x] 2.2 Upstream: no comment on n0-computer/iroh#4715 (Sal, 2026-11-29).
   The write-up and the repro stay here.
 
-## 3. If carrying the patch later
+## 3. Carry the patch
 
-- [ ] 3.1 iroh-kmp: add `[patch.crates-io] iroh` with the four-line patch,
-  and release.
-- [ ] 3.2 azula-cli: the same, and release. The Android host library ships
-  with it.
+- [x] 3.1 iroh-kmp: add `[patch.crates-io] iroh` with the four-line patch,
+  and release. Done: 0.2.4 (15e8c0e), on Maven Central 2026-11-30.
+- [x] 3.2 azula-cli: the same, and release. The Android host library ships
+  with it. Done: 0.4.5 (b950645, 8818da8), released 2026-11-30. The crates.io
+  build keeps stock iroh, since `cargo publish` drops `[patch]`.
 - [ ] 3.3 Android: call `Endpoint::network_change()` on default-network
   changes.
   - In the app, iroh-kmp already exposes it.
   - In the broker, it needs a JNI entry point.
 - [ ] 3.4 Android broker: decide on `PortmapperConfig::Disabled`. The app's
   endpoint on the same IP usually holds the router's only mapping.
-- [ ] 3.5 azula-app: bump iroh-kmp and `vmhost.version`, add a CHANGELOG
-  entry, and re-measure on the Pixel.
+- [x] 3.5 azula-app: bump iroh-kmp and `vmhost.version`, add a CHANGELOG
+  entry, and re-measure on the Pixel. Done: 745b31f; 2.14 packets/s with
+  the phone awake (`design.md`). Ships with the next app release.
 - [ ] 3.6 Drop the patch once an iroh release fixes #4715.

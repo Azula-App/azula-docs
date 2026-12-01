@@ -210,6 +210,18 @@ key.
 - 3.5's 16.9 packets/s came from `batterystats`, a different counter. Netstats
   counts 8.96 for the same build, so compare builds within this table only.
 
+The shipped build was measured on 2026-12-01 the same way. It is azula-app
+745b31f installed as app.azula.dev, built with iroh-kmp 0.2.4 and azula-cli
+0.4.5's released host library. It already lets an idle host sleep, so
+`azula:vmhost` was released before both windows. adb stayed connected, which
+keeps the phone awake.
+
+| Build | Packets/s (two windows) | Bytes/s | MB/day |
+| --- | --- | --- | --- |
+| azula-app 745b31f | 2.14 (2.07, 2.21) | 732 | 63 |
+
+That matches "both patched" above, so the released libraries carry the fix.
+
 The wake-lock session measured its change (`azula:vmhost` held only while the
 guest has work, now on azula-app `main` as 17def85) with `batterystats` over
 2 h idle, adb off. It got 3.0 packets/s for the uid, against 17 with the lock always held.
@@ -276,3 +288,19 @@ The wake-lock result is in. 17def85 landed on azula-app `main` on 2026-11-30.
 An idle host now lets the phone sleep, and measured 3.0 packets/s and 25 mA,
 against 17 packets/s and 53.7 mA before. The iroh traffic still runs at the
 stock rate whenever the phone is awake for another reason.
+
+With that result in, on 2026-11-30 Sal switched to option 1 and carried the
+patch:
+
+- iroh-kmp 0.2.4 (15e8c0e) and azula-cli 0.4.5 (b950645, 8818da8) vendor the
+  published iroh 1.5.0 crate under `patches/`, with the four-line diff, and
+  point `[patch.crates-io]` at it. Each `patches/README.md` says how to check
+  the copy and when to drop it.
+- Both are released. iroh-kmp 0.2.4 is on Maven Central. azula-cli 0.4.5 is
+  on crates.io and npm, and its GitHub release has the binaries, the Android
+  host library and the seed. The crates.io build of `azula` keeps stock iroh.
+- azula-app 745b31f pins both and adds a CHANGELOG entry. It is not released
+  yet.
+- Still no comment on #4715.
+- Not done: `network_change()` on Android (task 3.3) and the broker's
+  portmapper (task 3.4).

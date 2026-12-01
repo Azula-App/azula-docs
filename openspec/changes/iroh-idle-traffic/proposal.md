@@ -46,14 +46,10 @@ Details, measurements and a minimal repro are in `design.md`.
 
 ## What Changes
 
-Nothing ships for now. On 2026-11-29 Sal chose to wait:
-
-- no patched iroh and no releases;
-- no comment upstream, so the write-up and the repro stay in this change;
-- revisit when the wake-lock result is in, since letting the phone sleep may
-  cut most of this, or when an iroh release fixes #4715.
-
-The option set aside for now:
+On 2026-11-29 Sal chose to wait, with no comment upstream. On 2026-11-30,
+once the wake-lock result was in, Sal switched to carrying the fix. iroh-kmp
+0.2.4 and azula-cli 0.4.5 are released with it, and azula-app 745b31f pins
+both. There is still no comment upstream.
 
 - **Carry a fix until iroh ships one.** Patch iroh 1.5.0 in iroh-kmp and
   azula-cli (`[patch.crates-io]`), release both, and bump the app.
