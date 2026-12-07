@@ -77,7 +77,7 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   (`design.md`, `tasks.md`, and
   [`design-pages/android-app-host-findings.md`](../../changes/archive/2026-11-29-compute-android-app-host/design-pages/android-app-host-findings.md)).
   The Terminal-app path is still the open change `compute-local-backend`.
-- **Phone localhost** (azula-app after 0.0.11, azula-cli 0.4.6): when a job's
+- **Phone localhost** (azula-app 0.0.12, azula-cli 0.4.6): when a job's
   server listens in the guest, the app opens the same port on the phone's
   loopback (`127.0.0.1` and `::1`, never other interfaces). It posts one
   notification per port, with **Open** and **Close**. The setting "Open job
