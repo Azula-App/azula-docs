@@ -77,6 +77,24 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   (`design.md`, `tasks.md`, and
   [`design-pages/android-app-host-findings.md`](../../changes/archive/2026-11-29-compute-android-app-host/design-pages/android-app-host-findings.md)).
   The Terminal-app path is still the open change `compute-local-backend`.
+- **Phone localhost** (azula-app after 0.0.11, azula-cli 0.4.6): when a job's
+  server listens in the guest, the app opens the same port on the phone's
+  loopback (`127.0.0.1` and `::1`, never other interfaces). It posts one
+  notification per port, with **Open** and **Close**. The setting "Open job
+  ports on this phone" (default on) turns this off. The app watches the
+  worker's `ports` over a direct vsock connection, not through the Bridge, so a
+  standing watch never holds the wake lock. Each connection is a worker `tcp`
+  request. Any app on the phone can reach an open port, and the docs say so.
+  Clients get the same reach from anywhere with `azula compute forward` and
+  `azula compute ports` (both need the host on 0.4.6). Design, measurements
+  and the seed-restart finding are in the archived change
+  [`2026-12-06-compute-guest-ports`](../../changes/archive/2026-12-06-compute-guest-ports/).
+- **Seed updates:** the first boot of a new seed restarts `azula-guest` and
+  the vsock proxy after installing them. Before azula-cli 0.4.6, the old worker
+  kept running until the VM's next start. The phone can reach Ready (from
+  azula-provision's report) before cloud-init's runcmd has finished, so
+  anything that reads the worker's `ping.features` right after Ready has to
+  ask again.
 
 ## Known limits and next steps
 
@@ -88,3 +106,12 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   Setup Assistant) is the path (D3).
 - Codex Cloud hasn't been tested; it needs Sal's sign-in and the same relay
   allowlist.
+- `compute forward` and `compute ports` (compute-guest-ports) have not been
+  run from a real Claude Code cloud sandbox. `cloud.sh` has the step and
+  passes relay-only from the Mac. Still open on the phone: an hours-long
+  current comparison with phone localhost on and off. The wake-lock and
+  suspend checks pass.
+- Forwarding reaches only the job user's listeners on loopback or wildcard
+  addresses inside the guest. A server bound to another address, or run as
+  root, isn't reachable. Phone localhost skips ports below 1024 and never
+  moves a busy port to another number.
