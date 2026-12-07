@@ -45,5 +45,7 @@
   endpoint on the same IP usually holds the router's only mapping.
 - [x] 3.5 azula-app: bump iroh-kmp and `vmhost.version`, add a CHANGELOG
   entry, and re-measure on the Pixel. Done: 745b31f; 2.14 packets/s with
-  the phone awake (`design.md`). Ships with the next app release.
+  the phone awake (`design.md`). Shipped in 0.0.12.
 - [ ] 3.6 Drop the patch once an iroh release fixes #4715.
+  - iroh 1.6.0 does not. The patch moved to it in iroh-kmp 0.2.5 and
+    azula-cli 0.4.7, and azula-app 52c6da2 pins both (`design.md`).

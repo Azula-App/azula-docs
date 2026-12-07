@@ -299,8 +299,29 @@ patch:
 - Both are released. iroh-kmp 0.2.4 is on Maven Central. azula-cli 0.4.5 is
   on crates.io and npm, and its GitHub release has the binaries, the Android
   host library and the seed. The crates.io build of `azula` keeps stock iroh.
-- azula-app 745b31f pins both and adds a CHANGELOG entry. It is not released
-  yet.
+- azula-app 745b31f pins both and adds a CHANGELOG entry. It shipped in
+  0.0.12.
 - Still no comment on #4715.
 - Not done: `network_change()` on Android (task 3.3) and the broker's
   portmapper (task 3.4).
+
+## iroh 1.6.0
+
+iroh 1.6.0 (2026-12-02) does not fix #4715, which is still open. Its
+`src/net_report.rs` is byte-identical to 1.5.0's, so the four-line diff
+applies unchanged. On 2026-12-06 Sal chose to keep the patch and move it to
+1.6.0:
+
+- iroh-kmp 0.2.5 (4d2436e) and azula-cli 0.4.7 (aa3baa9, 5d472e6) vendor the
+  published 1.6.0 crate as `patches/iroh-1.6.0`, with the same diff. No API
+  changes were needed.
+- Both are released. iroh-kmp 0.2.5 is on Maven Central. azula-cli 0.4.7 is
+  on crates.io and npm, and its GitHub release has the binaries, the Android
+  host library and the seed. The crates.io build still keeps stock iroh.
+- azula-app 52c6da2 pins both on `main`, with no CHANGELOG entry. It is not
+  released yet.
+- The minimal repro, run on a Mac for 2 minutes each, gives the same result
+  as on 1.5.0. Stock 1.6.0 opened 3 fresh QAD probes on each of 6 net
+  reports, 18 in all. Patched 1.6.0 probed only on the first, full report and
+  answered the next 5 from the kept connections.
+- The Pixel was not re-measured.

@@ -48,11 +48,14 @@ Details, measurements and a minimal repro are in `design.md`.
 
 On 2026-11-29 Sal chose to wait, with no comment upstream. On 2026-11-30,
 once the wake-lock result was in, Sal switched to carrying the fix. iroh-kmp
-0.2.4 and azula-cli 0.4.5 are released with it, and azula-app 745b31f pins
-both. There is still no comment upstream.
+0.2.4 and azula-cli 0.4.5 were released with it, and azula-app 745b31f pinned
+both and shipped in 0.0.12. iroh 1.6.0 does not fix #4715, so on 2026-12-06
+Sal kept the fix and moved it to 1.6.0: iroh-kmp 0.2.5 and azula-cli 0.4.7
+are released with it, and azula-app 52c6da2 pins both. There is still no
+comment upstream.
 
-- **Carry a fix until iroh ships one.** Patch iroh 1.5.0 in iroh-kmp and
-  azula-cli (`[patch.crates-io]`), release both, and bump the app.
+- **Carry a fix until iroh ships one.** Patch iroh (1.5.0, now 1.6.0) in
+  iroh-kmp and azula-cli (`[patch.crates-io]`), release both, and bump the app.
   - The patch is four lines: seed the observer with the first report, and
     stop cancelling its task when three probes have answered (`design.md`).
   - On Android, also call `Endpoint::network_change()` on default-network
