@@ -66,7 +66,9 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   with the tools installed (Wireless debugging already on); an idle,
   screen-off night cost about 2% battery an hour with no missed heartbeat
   while hosting held the phone awake. Since azula-app `17def85` an idle host
-  lets the phone sleep: 25 mA (0.5% an hour) over 2 h, and a relay-only exec
+  lets the phone sleep: 29 mA (0.6% an hour) over 2 h by total discharge
+  (the change below says 25 mA, from batterystats' screen-off figure, which
+  reads low), and a relay-only exec
   after 2 h asleep answered in about 1 s (see the archived change
   [`2026-11-30-compute-host-idle-sleep`](../../changes/archive/2026-11-30-compute-host-idle-sleep/)).
   `cloud.sh` passes from a Claude Code cloud sandbox in 3 m 38 s over n0's
@@ -85,6 +87,9 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   worker's `ports` over a direct vsock connection, not through the Bridge, so a
   standing watch never holds the wake lock. Each connection is a worker `tcp`
   request. Any app on the phone can reach an open port, and the docs say so.
+  An idle host costs nothing measurable with the setting on. Over 2 h each,
+  with the screen off, the Pixel 10a drew 29.9 mA with the setting on and
+  31.7 mA with it off, and it was awake 8–9% of the time either way.
   Clients get the same reach from anywhere with `azula compute forward` and
   `azula compute ports` (both need the host on 0.4.6). Design, measurements
   and the seed-restart finding are in the archived change
@@ -108,9 +113,7 @@ client protocol, tokens, jobs and transfers are the same as against a Mac.
   allowlist.
 - `compute forward` and `compute ports` (compute-guest-ports) have not been
   run from a real Claude Code cloud sandbox. `cloud.sh` has the step and
-  passes relay-only from the Mac. Still open on the phone: an hours-long
-  current comparison with phone localhost on and off. The wake-lock and
-  suspend checks pass.
+  passes relay-only from the Mac.
 - Forwarding reaches only the job user's listeners on loopback or wildcard
   addresses inside the guest. A server bound to another address, or run as
   root, isn't reachable. Phone localhost skips ports below 1024 and never

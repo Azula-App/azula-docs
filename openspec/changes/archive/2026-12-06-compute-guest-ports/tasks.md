@@ -33,10 +33,29 @@ Group 1 result: `vm/guest/src/{ports,portfwd}.rs`, parser unit tests, and nine L
   - Pixel 10a, `app.azula.dev`: the notification came about 0.3 s after the job started. The phone listened only on `127.0.0.1:8080` and `[::1]:8080`, Chrome loaded the directory listing, and the port closed within 1.5 s of `compute cancel`. `./check -m vmhost-real`: 152 tests pass.
 - [x] 4.4 The "Guest ports" notification channel, with per-port notifications (**Open** and **Close**), and the hosting setting "Open job ports on this phone" (default on). Verify with a Maestro flow on the emulator or Pixel: the notification appears, and **Open** shows the page.
   - Checked on the Pixel with adb UI driving instead: **Open** launched Chrome on the page. **Close** suppressed the port until its listener changed. Turning the setting off closed every port and turning it on reopened them, each within about 0.3 s. The Maestro flow `e2e/android-host-ports.yaml` is written but has not been run.
-- [ ] 4.5 Device checks on the Pixel: (a) from another device on the same Wi-Fi, `curl http://<phone-ip>:8080` is refused; (b) with another app holding `127.0.0.1:8080`, the notification says "in use"; (c) the idle-sleep check from `compute-host-idle-sleep` (no job, screen off, unplugged, setting on) still shows the phone suspending, with current within 10% of a run with the setting off. Record the numbers here.
+- [x] 4.5 Device checks on the Pixel: (a) from another device on the same Wi-Fi, `curl http://<phone-ip>:8080` is refused; (b) with another app holding `127.0.0.1:8080`, the notification says "in use"; (c) the idle-sleep check from `compute-host-idle-sleep` (no job, screen off, unplugged, setting on) still shows the phone suspending, with current within 10% of a run with the setting off. Record the numbers here.
   - (a) Passed. `curl http://192.168.68.76:8080` from the Mac on the same Wi-Fi was refused while the phone served the port on loopback.
   - (b) Passed, on port 8081. While another process held `127.0.0.1:8081`, the notification said the port "is in use on this phone" and had no **Open**.
-  - (c) Partly done. The wake lock was released 60 s after the guest went idle, and the phone then dozed. With the proxy suspended about 65% of the time, the guest's CPU share was similar with the setting on (34.6%) and off (36.8%). The ±10% current comparison is not done. It needs hours unplugged with adb disconnected, so it waits for Sal.
+  - (c) Passed on 2026-12-07. The wake lock was released 60 s after the guest went idle, and the phone then dozed. With the proxy suspended about 65% of the time, the guest's CPU share was similar with the setting on (34.6%) and off (36.8%).
+  - The current comparison ran as two back-to-back 2 h windows on the Pixel 10a with app.azula.dev 0.0.12: unplugged, screen off, hosting on, no job and no client, adb disconnected. The setting was switched in the app between them.
+    - **Setting on:** 29.9 mA (3865 → 3805 mAh in 2 h 0 min 35 s).
+    - **Setting off:** 31.7 mA (3802 → 3737 mAh in 2 h 3 min 3 s).
+    - **Result:** on was 5.7% lower, within ±10%. batterystats' total discharge agrees (29.9 against 33.1 mA). The readings come in 2–5 mAh steps, so each figure is good to about ±2.5 mA.
+  - Both windows looked alike apart from that.
+    | | Setting on | Setting off |
+    |---|---|---|
+    | Awake | 8.0% | 8.8% |
+    | App Wi-Fi traffic | 2.2 packets/s | 2.3 packets/s |
+    | CPU: crosvm | 31 s | 30 s |
+    | CPU: `:vmhost` | 4 s | 5 s |
+    | CPU: main process | 4 s | 6 s |
+    | Wi-Fi host wakeups | 1002 | 1070 |
+
+    The off window had more traffic and wake locks from other apps, which accounts for its higher current. The standing ports watch runs over vsock, so it adds no Wi-Fi traffic and no wakeups.
+  - Measured the same way, the `compute-host-idle-sleep` window of 2026-11-30 drew 28.7 mA (57.5 mAh in 2 h 0 min 4 s). This is in line with today's runs. That window's 25 mA figure came from batterystats' screen-off discharge, which is unreliable: it read 12 mAh for the 60 mAh "on" window here.
+  - Two measurement traps, both handled in this run:
+    - **adb reconnects on its own.** The Mac's adb server also holds an mDNS transport to the phone, which `adb disconnect <ip:port>` leaves up. A first attempt with that transport connected was thrown out: the phone was awake 39% of the time and drew 85 mA. In this run the script dropped every transport and checked from the Mac once a minute. adb came back 4 times in the on window and 7 times in the off window, each time for under a minute.
+    - **The charge counter lags.** `dumpsys battery`'s Charge counter can be up to 40 minutes old. The figures here come from the `charge=` readings in `dumpsys batterystats --history` at the window edges.
 - [x] 4.6 Bump `vmhost.version` to the azula-cli release containing groups 1–3. Verify that an already-provisioned VM reinstalls `azula-guest` at the next boot (`ping` reports `ports`) and that phone localhost then works without reprovisioning.
   - The first run failed. The seed's runcmd installed the new `azula-guest`, but the worker was already running the previous binary, and `systemctl enable --now` does not restart a running unit. Fixed in azula-cli `370fef0`: runcmd now restarts the worker and the proxy. The app's port watcher also keeps asking a worker that lacks `ports`/`tcp` (every 15 s) rather than giving up. On this phone, Ready came at 10.8 s from azula-provision's report, before cloud-init's runcmd finished at 18.8 s, so the watcher can ask the old worker first.
   - Re-verified on the Pixel along the real update path. The 0.4.5 seed, repacked with a fresh instance-id, ran the 0.4.5 worker on its second boot, and the watcher logged "no ports/tcp yet". Then the dev APK with the fixed seed went on. On its first boot, cloud-init stopped and restarted `azula-guest`, and the phone was "watching guest ports" at Ready. A job's `http.server` answered at the phone's `127.0.0.1:8080` and was refused after `compute cancel`. `vmhost.version` is pinned to 0.4.6, the release with this fix.
@@ -47,4 +66,4 @@ Group 1 result: `vm/guest/src/{ports,portfwd}.rs`, parser unit tests, and nine L
 - [x] 5.2 `/llms.txt` (`src/lib/llms.ts`): the agent recipe uses `compute forward` instead of a public tunnel to check a server. Verify `llms.test.ts` passes.
   - vitest passes 58/58. The doc-examples static check reports sync, lint and CLI surface all clean. The new block is recorded in `examples/illustrative.json`, since it dials a host. The `qr-ticket` example fails, but it fails on main's binary too, so the failure predates this change.
 - [x] 5.3 On archive: update `openspec/specs/remote-compute/design.md` ("Android app host" and "Known limits") to point at this change. Verify `openspec validate --all --strict` passes.
-  - Shipped in azula-cli 0.4.6 (2026-12-06). azula-app main pins 0.4.6, and phone localhost goes out in the next app release. Still open: 3.3's cloud-sandbox run and 4.5(c)'s current comparison, both listed under "Known limits" in `specs/remote-compute/design.md`. Validation was run with the pinned OpenSpec 1.11.0.
+  - Shipped in azula-cli 0.4.6 (2026-12-06). azula-app main pins 0.4.6, and phone localhost goes out in the next app release. Still open: 3.3's cloud-sandbox run, listed under "Known limits" in `specs/remote-compute/design.md`. 4.5(c)'s current comparison passed on 2026-12-07, after the archive. Validation was run with the pinned OpenSpec 1.11.0.
